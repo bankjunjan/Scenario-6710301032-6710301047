@@ -1,0 +1,26 @@
+package th.ac.cdti.rottenpotatoes.kata;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.Test;
+
+/** String-calculator kata, grown one rule at a time (test first). */
+class StringCalculatorTest {
+
+  @Test
+  void emptyStringIsZero() {
+    assertThat(StringCalculator.add("")).isZero();
+  }
+
+  // TODO 5.2 oneNumberIsItself: "1" gives 1
+
+  // TODO 5.3 twoNumbersAreSummed: "1,2" gives 3
+
+  // TODO 5.4 manyNumbersAreSummed: "1,2,3,4" gives 10
+
+  // TODO 5.5 newlineSeparatesNumbersToo: "1\n2,3" gives 6
+
+  // TODO 5.6 negativesAreRejectedWithTheList: "1,-2,-3" throws IllegalArgumentException
+  //     with the message "negatives not allowed: -2, -3"
+}
