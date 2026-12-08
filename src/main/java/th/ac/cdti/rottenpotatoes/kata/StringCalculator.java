@@ -5,15 +5,15 @@ public final class StringCalculator {
 
   private StringCalculator() {}
 
-  /** Returns 0 for the empty string, otherwise the sum of one or two comma-separated numbers. */
+  /** Returns 0 for the empty string, otherwise the sum of the comma-separated numbers. */
   public static int add(String numbers) {
     if (numbers.isEmpty()) {
       return 0;
     }
-    String[] parts = numbers.split(",");
-    if (parts.length == 2) {
-      return Integer.parseInt(parts[0]) + Integer.parseInt(parts[1]);
+    int sum = 0;
+    for (String part : numbers.split(",")) {
+      sum += Integer.parseInt(part);
     }
-    return Integer.parseInt(numbers);
+    return sum;
   }
 }

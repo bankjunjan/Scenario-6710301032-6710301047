@@ -23,7 +23,10 @@ class StringCalculatorTest {
     assertThat(StringCalculator.add("1,2")).isEqualTo(3);
   }
 
-  // TODO 5.4 manyNumbersAreSummed: "1,2,3,4" gives 10
+  @Test
+  void manyNumbersAreSummed() {
+    assertThat(StringCalculator.add("1,2,3,4")).isEqualTo(10);
+  }
 
   // TODO 5.5 newlineSeparatesNumbersToo: "1\n2,3" gives 6
 
