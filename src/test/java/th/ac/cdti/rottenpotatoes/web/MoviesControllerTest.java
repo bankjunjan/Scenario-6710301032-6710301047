@@ -1,0 +1,79 @@
+package th.ac.cdti.rottenpotatoes.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import th.ac.cdti.rottenpotatoes.domain.Movie;
+import th.ac.cdti.rottenpotatoes.domain.Rating;
+import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
+import th.ac.cdti.rottenpotatoes.service.MovieService;
+
+/** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
+@WebMvcTest(MoviesController.class)
+class MoviesControllerTest {
+
+  private static final StoredMovie ALADDIN =
+      new StoredMovie(1L, new Movie("Aladdin", Rating.G, "", LocalDate.of(1992, 11, 25)));
+
+  @Autowired
+  private MockMvc mvc;
+
+  @MockitoBean
+  private MovieService movies;
+
+  @Test
+  void listPageShowsTheMoviesFromTheService() throws Exception {
+    given(movies.all()).willReturn(List.of(ALADDIN));
+
+    mvc.perform(get("/movies"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/index"))
+        .andExpect(model().attribute("movies", List.of(ALADDIN)))
+        .andExpect(result ->
+            assertThat(result.getResponse().getContentAsString()).contains("Aladdin"));
+  }
+
+  @Test
+  void invalidFormComesBackWithErrorsAndNothingIsSaved() throws Exception {
+    mvc.perform(post("/movies")
+            .param("title", " ")
+            .param("rating", "")
+            .param("releaseYear", "1920"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/new"))
+        .andExpect(model().attributeHasFieldErrors("movieForm", "title", "rating", "releaseYear"));
+
+    then(movies).should(never()).add(any());
+  }
+
+  @Test
+  void validFormIsSavedAndRedirectsToTheList() throws Exception {
+    given(movies.add(any())).willReturn(
+        new StoredMovie(4L, new Movie("Alien", Rating.R, "", LocalDate.of(1979, 1, 1))));
+
+    mvc.perform(post("/movies")
+            .param("title", "Alien")
+            .param("rating", "R")
+            .param("releaseYear", "1979"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/movies"))
+        .andExpect(flash().attribute("notice", "Movie 'Alien' was added."));
+  }
+}
