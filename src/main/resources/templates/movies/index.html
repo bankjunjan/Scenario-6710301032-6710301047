@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title>Rotten Potatoes</title>
+</head>
+<body>
+<h1>All Movies</h1>
+<p class="notice" th:if="${notice}" th:text="${notice}">flash message</p>
+<table>
+  <thead>
+    <tr><th>Title</th><th>Rating</th><th>Release date</th></tr>
+  </thead>
+  <tbody>
+    <tr th:each="m : ${movies}">
+      <td><a th:href="@{/movies/{id}(id=${m.id})}" th:text="${m.movie.title}">title</a></td>
+      <td th:text="${m.movie.rating.label()}">rating</td>
+      <td th:text="${m.movie.releaseDate}">date</td>
+    </tr>
+  </tbody>
+</table>
+<p><a th:href="@{/movies/new}">Add a movie</a></p>
+</body>
+</html>
