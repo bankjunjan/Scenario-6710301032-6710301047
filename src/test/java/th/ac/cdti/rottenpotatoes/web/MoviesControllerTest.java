@@ -26,7 +26,7 @@ import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
-/** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
+/** Slice test: only MoviesController and the MVC machinery load; the service is a double. */
 @WebMvcTest(MoviesController.class)
 class MoviesControllerTest {
 
@@ -115,5 +115,16 @@ class MoviesControllerTest {
         .andExpect(status().isNotFound())
         .andExpect(result -> assertThat(result.getResponse().getContentAsString())
             .contains("Movie 99 was not found"));
+  }
+
+  @Test
+  void yearBeyondFourDigitsIsAFieldErrorNotAServerError() throws Exception {
+    mvc.perform(post("/movies")
+            .param("title", "Alien")
+            .param("rating", "R")
+            .param("releaseYear", "2147483647"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/new"))
+        .andExpect(model().attributeHasFieldErrors("movieForm", "releaseYear"));
   }
 }
