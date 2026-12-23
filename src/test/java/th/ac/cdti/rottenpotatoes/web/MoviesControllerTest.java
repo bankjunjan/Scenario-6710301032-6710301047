@@ -118,7 +118,7 @@ class MoviesControllerTest {
   }
 
   @Test
-  void yearBeyondFourDigitsIsAFieldErrorNotAServerError() throws Exception {
+  void yearBeyondFourDigitsIsRejectedByTheForm() throws Exception {
     mvc.perform(post("/movies")
             .param("title", "Alien")
             .param("rating", "R")
