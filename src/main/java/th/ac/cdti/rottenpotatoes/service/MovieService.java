@@ -1,5 +1,6 @@
 package th.ac.cdti.rottenpotatoes.service;
 
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
@@ -23,7 +24,16 @@ public class MovieService {
 
   /** Every movie in the given order. */
   public List<StoredMovie> sortedBy(MovieSort sort) {
-    throw new UnsupportedOperationException("not written yet");
+    Comparator<Movie> order = switch (sort) {
+      case TITLE -> Comparator.naturalOrder();
+      case RATING -> Comparator
+          .comparing(Movie::rating, Comparator.nullsLast(Comparator.naturalOrder()))
+          .thenComparing(Comparator.naturalOrder());
+      case NEWEST -> Comparator.comparing(Movie::releaseDate).reversed();
+    };
+    return movies.findAll().stream()
+        .sorted(Comparator.comparing(StoredMovie::movie, order))
+        .toList();
   }
 
   /** The movie with this id, or {@link MovieNotFoundException}. */

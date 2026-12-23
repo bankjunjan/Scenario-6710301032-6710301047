@@ -142,7 +142,7 @@ class MoviesControllerTest {
   }
 
   @Test
-  void unknownOrderIsABadRequest() throws Exception {
+  void unknownOrderIsRejected() throws Exception {
     mvc.perform(get("/movies").param("sort", "BUDGET"))
         .andExpect(status().isBadRequest());
   }

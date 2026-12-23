@@ -9,7 +9,17 @@
 <p class="notice" th:if="${notice}" th:text="${notice}">flash message</p>
 <table>
   <thead>
-    <tr><th>Title</th><th>Rating</th><th>Release date</th></tr>
+    <tr>
+      <th th:attr="aria-sort=${sort?.name() == 'TITLE' ? 'ascending' : null}">
+        <a th:href="@{/movies(sort='TITLE')}">Title</a><span th:if="${sort?.name() == 'TITLE'}"> &#9650;</span>
+      </th>
+      <th th:attr="aria-sort=${sort?.name() == 'RATING' ? 'ascending' : null}">
+        <a th:href="@{/movies(sort='RATING')}">Rating</a><span th:if="${sort?.name() == 'RATING'}"> &#9650;</span>
+      </th>
+      <th th:attr="aria-sort=${sort?.name() == 'NEWEST' ? 'descending' : null}">
+        <a th:href="@{/movies(sort='NEWEST')}">Release date</a><span th:if="${sort?.name() == 'NEWEST'}"> &#9660;</span>
+      </th>
+    </tr>
   </thead>
   <tbody>
     <tr th:each="m : ${movies}">

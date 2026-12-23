@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
+import th.ac.cdti.rottenpotatoes.service.MovieSort;
 
 /** The movie pages: list, show and add. Translates HTTP to {@link MovieService} calls. */
 @Controller
@@ -30,10 +32,11 @@ public class MoviesController {
     this.movies = movies;
   }
 
-  /** Lists every movie. */
+  /** Lists every movie, in the order they were added unless a sort is chosen. */
   @GetMapping
-  public String index(Model model) {
-    model.addAttribute("movies", movies.all());
+  public String index(@RequestParam(name = "sort", required = false) MovieSort sort, Model model) {
+    model.addAttribute("movies", sort == null ? movies.all() : movies.sortedBy(sort));
+    model.addAttribute("sort", sort);
     return "movies/index";
   }
 
