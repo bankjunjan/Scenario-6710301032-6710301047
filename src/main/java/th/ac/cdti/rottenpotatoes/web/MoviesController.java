@@ -1,15 +1,76 @@
 package th.ac.cdti.rottenpotatoes.web;
 
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import th.ac.cdti.rottenpotatoes.domain.Rating;
+import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
+import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
-/** Stub: the class exists so the slice test compiles, but no request is mapped yet. */
+/** The movie pages: list, show and add. Translates HTTP to {@link MovieService} calls. */
 @Controller
+@RequestMapping("/movies")
 public class MoviesController {
 
   private final MovieService movies;
 
   public MoviesController(MovieService movies) {
     this.movies = movies;
+  }
+
+  /** Lists every movie. */
+  @GetMapping
+  public String index(Model model) {
+    model.addAttribute("movies", movies.all());
+    return "movies/index";
+  }
+
+  /** Shows the empty form. */
+  @GetMapping("/new")
+  public String newMovie(Model model) {
+    model.addAttribute("movieForm", new MovieForm());
+    return showForm(model);
+  }
+
+  /** Saves a valid form and redirects to the list; an invalid one comes back with its errors. */
+  @PostMapping
+  public String create(@Valid @ModelAttribute("movieForm") MovieForm form, BindingResult errors,
+      Model model, RedirectAttributes redirect) {
+    if (errors.hasErrors()) {
+      return showForm(model);
+    }
+    StoredMovie added = movies.add(form.toMovie());
+    redirect.addFlashAttribute("notice", "Movie '" + added.movie().title() + "' was added.");
+    return "redirect:/movies";
+  }
+
+  /** Shows one movie. */
+  @GetMapping("/{id}")
+  public String show(@PathVariable("id") long id, Model model) {
+    model.addAttribute("movie", movies.get(id));
+    return "movies/show";
+  }
+
+  /** Answers an unknown id with 404 Problem Details. */
+  @ExceptionHandler
+  public ProblemDetail notFound(MovieNotFoundException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+  }
+
+  private static String showForm(Model model) {
+    model.addAttribute("ratings", List.of(Rating.values()));
+    return "movies/new";
   }
 }
