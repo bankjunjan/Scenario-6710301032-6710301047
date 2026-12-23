@@ -1,5 +1,6 @@
 package th.ac.cdti.rottenpotatoes.web;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +24,7 @@ public class MovieForm {
 
   @NotNull
   @Min(1930)
+  @Max(9999)
   private Integer releaseYear;
 
   /** Builds the domain record; call only after validation passed. */

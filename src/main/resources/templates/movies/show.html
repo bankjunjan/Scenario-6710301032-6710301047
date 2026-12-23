@@ -2,15 +2,20 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
   <title th:text="${movie.movie.title} + ' - Rotten Potatoes'">Movie</title>
 </head>
 <body>
+<header class="site-header"><a th:href="@{/movies}">Rotten Potatoes</a></header>
+<main>
 <h1 th:text="${movie.movie.title}">title</h1>
-<dl>
-  <dt>Rating</dt><dd th:text="${movie.movie.rating.label()}">rating</dd>
+<dl class="card">
+  <dt>Rating</dt><dd th:text="${movie.movie.rating?.label() ?: 'Not rated'}">rating</dd>
   <dt>Release date</dt><dd th:text="${movie.movie.releaseDate}">date</dd>
   <dt>Description</dt><dd th:text="${movie.movie.description}">description</dd>
 </dl>
 <p><a th:href="@{/movies}">Back to list</a></p>
+</main>
 </body>
 </html>

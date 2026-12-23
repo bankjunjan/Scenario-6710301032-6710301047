@@ -2,11 +2,15 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
   <title>Add a movie - Rotten Potatoes</title>
 </head>
 <body>
+<header class="site-header"><a th:href="@{/movies}">Rotten Potatoes</a></header>
+<main>
 <h1>Add a movie</h1>
-<form th:action="@{/movies}" th:object="${movieForm}" method="post">
+<form class="card" th:action="@{/movies}" th:object="${movieForm}" method="post">
   <p>
     <label for="title">Title</label>
     <input id="title" type="text" th:field="*{title}">
@@ -34,5 +38,6 @@
     <a th:href="@{/movies}">Cancel</a>
   </p>
 </form>
+</main>
 </body>
 </html>
