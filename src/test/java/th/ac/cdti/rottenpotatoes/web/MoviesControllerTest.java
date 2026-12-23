@@ -25,6 +25,7 @@ import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
+import th.ac.cdti.rottenpotatoes.service.MovieSort;
 
 /** Slice test: only MoviesController and the MVC machinery load; the service is a double. */
 @WebMvcTest(MoviesController.class)
@@ -126,5 +127,23 @@ class MoviesControllerTest {
         .andExpect(status().isOk())
         .andExpect(view().name("movies/new"))
         .andExpect(model().attributeHasFieldErrors("movieForm", "releaseYear"));
+  }
+
+  @Test
+  void listPageAsksTheServiceForTheChosenOrder() throws Exception {
+    given(movies.sortedBy(MovieSort.RATING)).willReturn(List.of(ALADDIN));
+
+    mvc.perform(get("/movies").param("sort", "RATING"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/index"))
+        .andExpect(model().attribute("movies", List.of(ALADDIN)))
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("sort=TITLE", "sort=RATING", "sort=NEWEST"));
+  }
+
+  @Test
+  void unknownOrderIsABadRequest() throws Exception {
+    mvc.perform(get("/movies").param("sort", "BUDGET"))
+        .andExpect(status().isBadRequest());
   }
 }

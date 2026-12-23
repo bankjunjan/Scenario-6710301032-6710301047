@@ -21,6 +21,11 @@ public class MovieService {
     return movies.findAll();
   }
 
+  /** Every movie in the given order. */
+  public List<StoredMovie> sortedBy(MovieSort sort) {
+    throw new UnsupportedOperationException("not written yet");
+  }
+
   /** The movie with this id, or {@link MovieNotFoundException}. */
   public StoredMovie get(long id) {
     return movies.findById(id).orElseThrow(() -> new MovieNotFoundException(id));
