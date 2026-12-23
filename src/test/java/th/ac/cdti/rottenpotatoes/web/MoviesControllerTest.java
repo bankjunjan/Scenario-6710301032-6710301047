@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
+import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
 /** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
@@ -75,5 +76,44 @@ class MoviesControllerTest {
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/movies"))
         .andExpect(flash().attribute("notice", "Movie 'Alien' was added."));
+  }
+
+  @Test
+  void newPageShowsAnEmptyFormWithEveryRating() throws Exception {
+    mvc.perform(get("/movies/new"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/new"))
+        .andExpect(model().attributeExists("movieForm"))
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("PG-13", "NC-17"));
+  }
+
+  @Test
+  void invalidFormStillOffersEveryRating() throws Exception {
+    mvc.perform(post("/movies").param("title", " "))
+        .andExpect(status().isOk())
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("PG-13", "NC-17"));
+  }
+
+  @Test
+  void showPageShowsOneMovie() throws Exception {
+    given(movies.get(1L)).willReturn(ALADDIN);
+
+    mvc.perform(get("/movies/1"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/show"))
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("Aladdin", "1992-11-25"));
+  }
+
+  @Test
+  void unknownMovieIsAnswered404() throws Exception {
+    given(movies.get(99L)).willThrow(new MovieNotFoundException(99L));
+
+    mvc.perform(get("/movies/99"))
+        .andExpect(status().isNotFound())
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("Movie 99 was not found"));
   }
 }
