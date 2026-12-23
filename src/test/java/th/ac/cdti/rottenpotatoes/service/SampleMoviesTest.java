@@ -27,7 +27,7 @@ class SampleMoviesTest {
   }
 
   @Test
-  void noTitleRepeatsASeededOrAnotherSampleMovie() {
+  void noTitleIsRepeated() {
     assertThat(service.all()).hasSizeGreaterThan(20);
     assertThatCode(() -> new MovieCatalog(service.all().stream().map(StoredMovie::movie).toList()))
         .doesNotThrowAnyException();
