@@ -2,6 +2,7 @@ package th.ac.cdti.rottenpotatoes.service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.stereotype.Service;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
@@ -47,7 +48,12 @@ public class MovieService {
    * @return the matches, empty when there are none
    */
   public List<StoredMovie> search(String query, Rating rating, MovieSort sort) {
-    throw new UnsupportedOperationException("not written yet");
+    String wanted = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
+    List<StoredMovie> candidates = sort == null ? all() : sortedBy(sort);
+    return candidates.stream()
+        .filter(stored -> stored.movie().title().toLowerCase(Locale.ROOT).contains(wanted))
+        .filter(stored -> rating == null || stored.movie().rating() == rating)
+        .toList();
   }
 
   /** The movie with this id, or {@link MovieNotFoundException}. */

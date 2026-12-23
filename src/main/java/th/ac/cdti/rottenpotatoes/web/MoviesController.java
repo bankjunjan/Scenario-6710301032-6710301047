@@ -32,10 +32,23 @@ public class MoviesController {
     this.movies = movies;
   }
 
-  /** Lists every movie, in the order they were added unless a sort is chosen. */
+  /** Lists the movies that match the search, or every movie when nothing is searched for. */
   @GetMapping
-  public String index(@RequestParam(name = "sort", required = false) MovieSort sort, Model model) {
-    model.addAttribute("movies", sort == null ? movies.all() : movies.sortedBy(sort));
+  public String index(@RequestParam(name = "q", required = false) String query,
+      @RequestParam(name = "rating", required = false) Rating rating,
+      @RequestParam(name = "sort", required = false) MovieSort sort, Model model) {
+    boolean searching = rating != null || (query != null && !query.isBlank());
+    List<StoredMovie> shown;
+    if (searching) {
+      shown = movies.search(query, rating, sort);
+    } else {
+      shown = sort == null ? movies.all() : movies.sortedBy(sort);
+    }
+    model.addAttribute("movies", shown);
+    model.addAttribute("searching", searching);
+    model.addAttribute("query", query == null ? "" : query.strip());
+    model.addAttribute("rating", rating);
+    model.addAttribute("ratings", List.of(Rating.values()));
     model.addAttribute("sort", sort);
     return "movies/index";
   }

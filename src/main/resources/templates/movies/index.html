@@ -2,33 +2,71 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
   <title>Rotten Potatoes</title>
 </head>
 <body>
-<h1>All Movies</h1>
-<p class="notice" th:if="${notice}" th:text="${notice}">flash message</p>
+<header class="site-header"><a th:href="@{/movies}">Rotten Potatoes</a></header>
+<main>
+<div class="page-title">
+  <h1>All Movies</h1>
+  <a class="button" th:href="@{/movies/new}">Add a movie</a>
+</div>
+<p class="card notice" role="status" th:if="${notice}" th:text="${notice}">flash message</p>
+<form class="card search" role="search" th:action="@{/movies}" method="get">
+  <div>
+    <label for="q">Title</label>
+    <input id="q" name="q" type="search" th:value="${query}">
+  </div>
+  <div>
+    <label for="rating">Rating</label>
+    <select id="rating" name="rating">
+      <option value="">All</option>
+      <option th:each="r : ${ratings}" th:value="${r}" th:selected="${r == rating}" th:text="${r.label()}">G</option>
+    </select>
+  </div>
+  <input type="hidden" name="sort" th:if="${sort}" th:value="${sort}">
+  <button type="submit">Search</button>
+</form>
+<p class="summary" th:unless="${movies.isEmpty()}">
+  <span th:text="${movies.size() == 1 ? '1 movie' : movies.size() + ' movies'}">3 movies</span>
+  <a th:if="${searching}" th:href="@{/movies}">Show all movies</a>
+</p>
+<div class="card empty" th:if="${movies.isEmpty()}">
+  <p th:if="${!searching}">No movies yet</p>
+  <p th:if="${searching and query.isEmpty()}">No movies with this rating</p>
+  <p th:unless="${query.isEmpty()}"
+     th:text="|No movies match &quot;${query}&quot;${rating == null ? '' : ' rated ' + rating.label()}|">No movies match</p>
+  <a th:if="${searching}" th:href="@{/movies}">Show all movies</a>
+</div>
+<div class="card table-wrap" th:unless="${movies.isEmpty()}">
 <table>
   <thead>
     <tr>
-      <th th:attr="aria-sort=${sort?.name() == 'TITLE' ? 'ascending' : null}">
-        <a th:href="@{/movies(sort='TITLE')}">Title</a><span th:if="${sort?.name() == 'TITLE'}"> &#9650;</span>
+      <th scope="col" th:attr="aria-sort=${sort?.name() == 'TITLE' ? 'ascending' : null}">
+        <a th:href="@{/movies(q=${query},rating=${rating ?: ''},sort='TITLE')}">Title</a>
+        <span aria-hidden="true" th:if="${sort?.name() == 'TITLE'}">&#9650;</span>
       </th>
-      <th th:attr="aria-sort=${sort?.name() == 'RATING' ? 'ascending' : null}">
-        <a th:href="@{/movies(sort='RATING')}">Rating</a><span th:if="${sort?.name() == 'RATING'}"> &#9650;</span>
+      <th scope="col" th:attr="aria-sort=${sort?.name() == 'RATING' ? 'ascending' : null}">
+        <a th:href="@{/movies(q=${query},rating=${rating ?: ''},sort='RATING')}">Rating</a>
+        <span aria-hidden="true" th:if="${sort?.name() == 'RATING'}">&#9650;</span>
       </th>
-      <th th:attr="aria-sort=${sort?.name() == 'NEWEST' ? 'descending' : null}">
-        <a th:href="@{/movies(sort='NEWEST')}">Release date</a><span th:if="${sort?.name() == 'NEWEST'}"> &#9660;</span>
+      <th scope="col" th:attr="aria-sort=${sort?.name() == 'NEWEST' ? 'descending' : null}">
+        <a th:href="@{/movies(q=${query},rating=${rating ?: ''},sort='NEWEST')}">Release date</a>
+        <span aria-hidden="true" th:if="${sort?.name() == 'NEWEST'}">&#9660;</span>
       </th>
     </tr>
   </thead>
   <tbody>
     <tr th:each="m : ${movies}">
       <td><a th:href="@{/movies/{id}(id=${m.id})}" th:text="${m.movie.title}">title</a></td>
-      <td th:text="${m.movie.rating.label()}">rating</td>
+      <td th:text="${m.movie.rating?.label() ?: 'Not rated'}">rating</td>
       <td th:text="${m.movie.releaseDate}">date</td>
     </tr>
   </tbody>
 </table>
-<p><a th:href="@{/movies/new}">Add a movie</a></p>
+</div>
+</main>
 </body>
 </html>
