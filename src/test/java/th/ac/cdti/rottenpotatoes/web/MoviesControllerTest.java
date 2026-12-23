@@ -184,4 +184,12 @@ class MoviesControllerTest {
     mvc.perform(get("/movies").param("rating", "ZZ"))
         .andExpect(status().isBadRequest());
   }
+
+  @Test
+  void formPageListsEveryRating() throws Exception {
+    mvc.perform(get("/movies/new"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/new"))
+        .andExpect(model().attribute("ratings", Rating.values()));
+  }
 }
