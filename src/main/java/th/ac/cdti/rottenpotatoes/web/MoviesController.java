@@ -2,12 +2,9 @@ package th.ac.cdti.rottenpotatoes.web;
 
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
-import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 import th.ac.cdti.rottenpotatoes.service.MovieSort;
 
@@ -86,11 +82,5 @@ public class MoviesController {
   public String show(@PathVariable("id") long id, Model model) {
     model.addAttribute("movie", movies.get(id));
     return "movies/show";
-  }
-
-  /** Answers an unknown id with 404 Problem Details. */
-  @ExceptionHandler
-  public ProblemDetail notFound(MovieNotFoundException e) {
-    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
   }
 }
