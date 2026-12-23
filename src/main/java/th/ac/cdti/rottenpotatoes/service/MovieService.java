@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
+import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.MovieRepository;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 
@@ -34,6 +35,19 @@ public class MovieService {
     return movies.findAll().stream()
         .sorted(Comparator.comparing(StoredMovie::movie, order))
         .toList();
+  }
+
+  /**
+   * The movies that match every given criterion.
+   *
+   * @param query text the title must contain, ignoring case and outer spaces; null or blank
+   *     matches every title
+   * @param rating the exact rating, or null for any
+   * @param sort the order, or null for the order they were added
+   * @return the matches, empty when there are none
+   */
+  public List<StoredMovie> search(String query, Rating rating, MovieSort sort) {
+    throw new UnsupportedOperationException("not written yet");
   }
 
   /** The movie with this id, or {@link MovieNotFoundException}. */

@@ -146,4 +146,42 @@ class MoviesControllerTest {
     mvc.perform(get("/movies").param("sort", "BUDGET"))
         .andExpect(status().isBadRequest());
   }
+
+  @Test
+  void searchKeepsTheCriteriaInTheFormAndInTheSortLinks() throws Exception {
+    given(movies.search("ala", Rating.G, MovieSort.TITLE)).willReturn(List.of(ALADDIN));
+
+    mvc.perform(get("/movies").param("q", "ala").param("rating", "G").param("sort", "TITLE"))
+        .andExpect(status().isOk())
+        .andExpect(model().attribute("movies", List.of(ALADDIN)))
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("value=\"ala\"", "selected=\"selected\">G<",
+                "q=ala&amp;rating=G&amp;sort=NEWEST"));
+  }
+
+  @Test
+  void ratingWithoutMoviesShowsTheAgreedMessage() throws Exception {
+    given(movies.search(null, Rating.G, null)).willReturn(List.of());
+
+    mvc.perform(get("/movies").param("rating", "G"))
+        .andExpect(status().isOk())
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("No movies with this rating", "Show all movies"));
+  }
+
+  @Test
+  void unmatchedTitleIsShownBackEscaped() throws Exception {
+    given(movies.search("<b>", null, null)).willReturn(List.of());
+
+    mvc.perform(get("/movies").param("q", "<b>"))
+        .andExpect(status().isOk())
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+            .contains("No movies match", "&lt;b&gt;").doesNotContain("<b>"));
+  }
+
+  @Test
+  void unknownRatingInTheUrlIsRejected() throws Exception {
+    mvc.perform(get("/movies").param("rating", "ZZ"))
+        .andExpect(status().isBadRequest());
+  }
 }
